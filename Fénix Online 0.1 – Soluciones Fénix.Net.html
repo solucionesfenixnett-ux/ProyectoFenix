@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Soluciones Fénix.Net | Accesorios tecnológicos y servicio técnico</title>
+<meta name="description" content="Audífonos, forros, cargadores, cables y accesorios tecnológicos. Consulta y pide por WhatsApp en Soluciones Fénix.Net.">
+<meta property="og:title" content="Soluciones Fénix.Net">
+<meta property="og:description" content="Accesorios tecnológicos y servicio técnico. Pide por WhatsApp.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Soluciones Fénix.Net"}</script>
+<style>
+:root{--bg:#0a0a0a;--panel:#141414;--line:#2a2a2a;--tx:#fff;--mut:#b8b8b8;--red:#e11d2e;--red2:#ff3347;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(10,10,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;max-width:1100px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.brand b{color:var(--red)}
+#logo{width:38px;height:38px;border:1px dashed #666;border-radius:8px;display:grid;place-items:center;font-size:9px;color:#888;overflow:hidden}
+#logo img{width:100%;height:100%;object-fit:contain}
+nav{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mut)}
+nav a:hover{color:#fff}
+.btn{display:inline-block;border:1px solid transparent;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,background .15s,border-color .15s;text-align:center}
+.btn:hover{transform:translateY(-1px)}
+.red{background:var(--red);color:#fff}.red:hover{background:var(--red2)}
+.out{background:transparent;border-color:#555;color:#fff}.out:hover{border-color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.sm{padding:8px 12px;font-size:14px}
+.hero{padding:64px 0 56px;background:radial-gradient(600px 260px at 90% 0,rgba(225,29,46,.22),transparent),linear-gradient(#141414,#0a0a0a);border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--red2);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:8px 0 12px;max-width:16ch}
+.hero p{color:var(--mut);max-width:48ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+section{padding:44px 0}
+h2{font-size:26px;margin:0 0 20px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.cat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:inherit;font:inherit;transition:transform .15s,border-color .15s}
+.cat:hover{transform:translateY(-2px);border-color:var(--red)}
+.cat span{display:block;font-size:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:1;background:#0d0d0d;display:grid;place-items:center;color:#666;font-size:13px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:8px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:5px}
+.tp{left:8px;background:var(--red)}.td{right:8px;background:#fff;color:#000}
+.cb{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb small{color:var(--mut)}.cb h3{margin:0;font-size:17px}.cb p{margin:0;color:var(--mut);font-size:14px}
+.price{font-size:19px;font-weight:800;margin-top:auto}.price s{font-size:14px;color:#888;font-weight:400;margin-left:6px}
+.ok{color:#4ade80}.low{color:#facc15}.no{color:#f87171}
+.acts{display:grid;gap:8px;margin-top:8px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+input,select,textarea{background:var(--panel);color:#fff;border:1px solid #3a3a3a;border-radius:8px;padding:10px 12px;font:inherit;width:100%}
+.filters input{flex:1 1 220px;width:auto}.filters select{flex:0 1 240px;width:auto}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.full{grid-column:1/-1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.note{font-size:13px;color:var(--mut)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+.empty{padding:32px;text-align:center;color:var(--mut);border:1px dashed #444;border-radius:12px}
+footer{border-top:1px solid var(--line);padding:24px 0;text-align:center;color:#888;font-size:13px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:none}
+#cart{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#101010;border-left:1px solid var(--line);z-index:71;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body.open #cart{transform:none}body.open #ov{display:block}
+#cart .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+#items{flex:1;overflow:auto;padding:12px 16px}
+.it{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:30px;height:30px;border-radius:6px;border:1px solid #555;background:none;color:#fff;cursor:pointer}
+#cf{padding:14px 16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.rm{background:none;border:0;color:#f87171;cursor:pointer;font:inherit;font-size:13px}
+@media(max-width:560px){nav .hl{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#inicio" aria-label="Soluciones Fénix.Net, inicio"><span id="logo">LOGO</span><span>Soluciones <b>Fénix</b>.Net</span></a>
+  <nav aria-label="Principal"><a class="hl" href="#inicio">Inicio</a><a href="#catalogo">Catálogo</a><a class="hl" href="#encargo">Por encargo</a><a href="#contacto">Contacto</a>
+  <button class="btn red sm" id="openCart" aria-label="Abrir carrito">Carrito (<span id="cnt">0</span>)</button></nav>
+</div></header>
+
+<main>
+<section class="hero" id="inicio"><div class="wrap">
+  <div class="eyebrow">Fénix Online</div>
+  <h1>Tecnología que te acompaña</h1>
+  <p>Accesorios tecnológicos y servicio técnico. Elige lo que te gusta y te atendemos por WhatsApp.</p>
+  <div class="row"><a class="btn red" href="#catalogo">Explorar productos</a><a class="btn out wa" href="#" target="_blank" rel="noopener" data-msg="Hola, quiero más información.">Contactar por WhatsApp</a></div>
+</div></section>
+
+<section><div class="wrap"><h2>Categorías</h2><div class="cats" id="cats"></div></div></section>
+<section id="dest" hidden><div class="wrap"><h2>Productos destacados</h2><div class="grid" id="gDest"></div></div></section>
+<section id="prom" hidden><div class="wrap"><h2>Promociones vigentes</h2><div class="grid" id="gProm"></div></div></section>
+
+<section id="catalogo"><div class="wrap"><h2>Catálogo</h2>
+  <div class="filters">
+    <div style="flex:1 1 220px"><label for="q">Buscar por nombre</label><input id="q" type="search" placeholder="Ej. cable, audífonos…"></div>
+    <div><label for="fc">Categoría</label><select id="fc"></select></div>
+  </div>
+  <div class="grid" id="gAll"></div>
+</div></section>
+
+<section id="encargo"><div class="wrap"><h2>Productos por encargo</h2>
+  <div class="box"><p>¿No encuentras tu forro o producto en inventario? Cuéntanos qué buscas y consultamos por ti. <b>La disponibilidad, el precio y la fecha de entrega los confirma el negocio o la asesora por WhatsApp.</b></p>
+  <form id="fe" class="form">
+    <div><label for="eb">Marca del celular</label><input id="eb" required></div>
+    <div><label for="em">Modelo del celular</label><input id="em" required></div>
+    <div><label for="et">Tipo de forro o producto</label><input id="et" required></div>
+    <div><label for="ec">Color o características</label><input id="ec"></div>
+    <div class="full"><label for="ei">Información adicional</label><textarea id="ei" rows="3"></textarea></div>
+    <div class="full"><button class="btn red" type="submit">Consultar por WhatsApp</button></div>
+  </form></div>
+</div></section>
+
+<section id="nosotros"><div class="wrap"><h2>Sobre nosotros</h2>
+  <p style="color:var(--mut);max-width:60ch">En Soluciones Fénix.Net vendemos accesorios tecnológicos y ofrecemos servicio técnico. Te asesoramos de forma cercana por WhatsApp.</p>
+</div></section>
+
+<section id="contacto"><div class="wrap"><h2>Contacto</h2>
+  <div class="box" style="margin-bottom:20px">
+    <p><b>Horarios:</b> <span id="cSch"></span></p>
+    <p><b>Ubicación:</b> <span id="cAddr"></span></p>
+    <p><b>Contacto:</b> <span id="cInfo"></span></p>
+    <a class="btn red wa" href="#" target="_blank" rel="noopener" data-msg="Hola, quiero más información.">Escribir por WhatsApp</a>
+  </div>
+  <h3>Preguntas frecuentes</h3>
+  <details><summary>¿Enviar el carrito confirma mi compra?</summary><p>No. Es una solicitud: el negocio o la asesora debe confirmar productos, disponibilidad y total por WhatsApp.</p></details>
+  <details><summary>¿Puedo pedir un forro que no está en el catálogo?</summary><p>Sí. Usa el formulario de productos por encargo; te responderán por WhatsApp.</p></details>
+  <details><summary>¿Cómo se paga?</summary><p>Los medios de pago se acuerdan por WhatsApp. La página no procesa pagos.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">© <span id="yr"></span> Soluciones Fénix.Net</div></footer>
+
+<div id="ov"></div>
+<aside id="cart" aria-label="Carrito de compras" aria-hidden="true">
+  <div class="hd"><b>Tu carrito</b><button class="btn out sm" id="closeCart">Cerrar</button></div>
+  <div id="items"></div>
+  <form id="cf">
+    <div class="note">Subtotal y total son <b>estimados</b>; el negocio confirma el valor final.</div>
+    <div><b>Total estimado: <span id="tot">$0</span></b></div>
+    <div><label for="cn">Tu nombre</label><input id="cn" autocomplete="name"></div>
+    <div><label for="co">Observaciones (opcional)</label><textarea id="co" rows="2"></textarea></div>
+    <button class="btn red" type="submit" id="send">Enviar pedido por WhatsApp</button>
+    <div class="note">Enviar el mensaje no es una compra confirmada: el negocio debe confirmarla.</div>
+  </form>
+</aside>
+
+<script>
+// ===== CONFIGURACIÓN (edita aquí) =====
+const CFG = {
+  whatsapp: "",        // Número internacional sin "+", ej. 57XXXXXXXXXX
+  schedule: "",        // Horarios
+  address: "",         // Ubicación
+  contact: "",         // Otra información de contacto
+  logoUrl: ""          // Ruta o URL del logo
+};
+const CATS = [["audifonos","Audífonos","🎧"],["forros","Forros para celulares","📱"],["cargadores","Cargadores","🔌"],["cables","Cables","🔗"],["accesorios","Accesorios tecnológicos","⌚"],["otros","Otros productos","📦"]];
+// DATOS DE DEMOSTRACIÓN: reemplázalos por tus productos reales (demo:false o quita la marca).
+// stock: "available" | "low" | "out". promo: {price, start, end} en formato AAAA-MM-DD.
+const D = "Producto de ejemplo para la interfaz.";
+const PRODUCTS = [
+ {id:"d1",name:"Audífonos inalámbricos",desc:D,price:80000,cat:"audifonos",stock:"available",featured:true,promo:{price:65000,start:"2000-01-01",end:"2099-12-31"},img:"",demo:true},
+ {id:"d2",name:"Forro transparente",desc:D,price:25000,cat:"forros",stock:"low",featured:true,img:"",demo:true},
+ {id:"d3",name:"Cargador de pared",desc:D,price:35000,cat:"cargadores",stock:"available",img:"",demo:true},
+ {id:"d4",name:"Cable USB-C",desc:D,price:18000,cat:"cables",stock:"available",featured:true,promo:{price:15000,start:"2000-01-01",end:"2099-12-31"},img:"",demo:true},
+ {id:"d5",name:"Soporte para celular",desc:D,price:22000,cat:"accesorios",stock:"out",img:"",demo:true},
+ {id:"d6",name:"Producto variado",desc:D,price:30000,cat:"otros",stock:"available",img:"",demo:true}
+];
+// ===== LÓGICA =====
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COP = n => new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(n);
+const today = () => new Date().toISOString().slice(0,10);
+const catName = id => (CATS.find(c => c[0]===id)||[,"Otros"])[1];
+const promoOf = p => p.promo && p.promo.start<=today() && today()<=p.promo.end ? p.promo.price : null;
+const unit = p => promoOf(p) ?? p.price;
+const wa = t => "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(t);
+const STOCK = {available:["Disponible","ok"],low:["Pocas unidades","low"],out:["Agotado","no"]};
+
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem("fenix_cart")||"{}") || {}; } catch(e) { cart = {}; }
+const save = () => { try { localStorage.setItem("fenix_cart", JSON.stringify(cart)); } catch(e) {} };
+
+function card(p){
+  const pr = promoOf(p), [sl,sc] = STOCK[p.stock] || STOCK.available;
+  return `<article class="card"><div class="ph">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">`:"Sin foto"}
+  ${pr?'<span class="tag tp">PROMO</span>':""}${p.demo?'<span class="tag td">DEMOSTRACIÓN</span>':""}</div>
+  <div class="cb"><small>${esc(catName(p.cat))}</small><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+  <div class="price">${COP(unit(p))}${pr?`<s>${COP(p.price)}</s>`:""}</div><small class="${sc}">${sl}</small>
+  <div class="acts"><button class="btn red sm" data-add="${p.id}" ${p.stock==="out"?"disabled":""}>Agregar al carrito</button>
+  <a class="btn out sm" target="_blank" rel="noopener" href="${wa("Hola, quiero consultar por: "+p.name)}">Consultar por WhatsApp</a></div></div></article>`;
+}
+function fill(id, list, secId){
+  $(id).innerHTML = list.map(card).join("");
+  if(secId) $(secId).hidden = !list.length;
+}
+function renderAll(){
+  const q = $("#q").value.trim().toLowerCase(), c = $("#fc").value;
+  const l = PRODUCTS.filter(p => (!c||p.cat===c) && p.name.toLowerCase().includes(q));
+  $("#gAll").innerHTML = l.length ? l.map(card).join("") : '<div class="empty" style="grid-column:1/-1">No encontramos productos con ese filtro.</div>';
+}
+function renderCart(){
+  const ids = Object.keys(cart).filter(id => PRODUCTS.some(p => p.id===id));
+  let tot = 0, n = 0;
+  $("#items").innerHTML = ids.length ? ids.map(id => {
+    const p = PRODUCTS.find(x => x.id===id), q = cart[id]; tot += unit(p)*q; n += q;
+    return `<div class="it"><div><b>${esc(p.name)}</b><div class="note">${COP(unit(p))} c/u · ${COP(unit(p)*q)}</div></div>
+    <div class="qty"><button data-dec="${id}" aria-label="Quitar uno">−</button><span>${q}</span><button data-inc="${id}" aria-label="Agregar uno">+</button></div>
+    <button class="rm" data-rm="${id}">Eliminar</button></div>`;
+  }).join("") : '<div class="empty">Tu carrito está vacío.</div>';
+  $("#tot").textContent = COP(tot); $("#cnt").textContent = n; $("#send").disabled = !ids.length;
+}
+function setCart(open){
+  document.body.classList.toggle("open", open);
+  $("#cart").setAttribute("aria-hidden", String(!open));
+  if(open) $("#closeCart").focus(); else $("#openCart").focus();
+}
+function change(id, d){
+  cart[id] = (cart[id]||0) + d;
+  if(cart[id] < 1) delete cart[id];
+  if(cart[id] > 99) cart[id] = 99;
+  save(); renderCart();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm],[data-cat]"); if(!t) return;
+  if(t.dataset.add){ change(t.dataset.add, 1); setCart(true); }
+  else if(t.dataset.inc) change(t.dataset.inc, 1);
+  else if(t.dataset.dec) change(t.dataset.dec, -1);
+  else if(t.dataset.rm){ delete cart[t.dataset.rm]; save(); renderCart(); }
+  else if(t.dataset.cat){ $("#fc").value = t.dataset.cat; renderAll(); $("#catalogo").scrollIntoView(); }
+});
+$("#openCart").onclick = () => setCart(true);
+$("#closeCart").onclick = $("#ov").onclick = () => setCart(false);
+document.addEventListener("keydown", e => { if(e.key==="Escape" && document.body.classList.contains("open")) setCart(false); });
+$("#q").oninput = $("#fc").onchange = renderAll;
+
+$("#cf").onsubmit = e => {
+  e.preventDefault();
+  const ids = Object.keys(cart).filter(id => PRODUCTS.some(p => p.id===id)); if(!ids.length) return;
+  let tot = 0;
+  const lines = ids.map(id => { const p = PRODUCTS.find(x => x.id===id), q = cart[id]; tot += unit(p)*q;
+    return `- ${q} x ${p.name} (${COP(unit(p))} c/u) = ${COP(unit(p)*q)}${p.demo?" [producto de demostración]":""}`; });
+  const name = $("#cn").value.trim(), obs = $("#co").value.trim();
+  const msg = `Hola, quiero hacer un pedido (pendiente de confirmación):\n\n${lines.join("\n")}\n\nTotal estimado: ${COP(tot)}\nNombre: ${name||"(sin nombre)"}\nObservaciones: ${obs||"Ninguna"}\n\nEntiendo que el pedido, la disponibilidad y el total deben ser confirmados por el negocio.`;
+  window.open(wa(msg), "_blank", "noopener");
+};
+$("#fe").onsubmit = e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim() || "No indicado";
+  window.open(wa(`Hola, quiero consultar por un producto por encargo:\n- Marca del celular: ${v("#eb")}\n- Modelo: ${v("#em")}\n- Tipo de forro/producto: ${v("#et")}\n- Color o características: ${v("#ec")}\n- Información adicional: ${v("#ei")}\n\nQuedo atento a que confirmen disponibilidad, precio y tiempo de entrega.`), "_blank", "noopener");
+};
+
+// Inicio
+$("#cats").innerHTML = CATS.map(c => `<button class="cat" data-cat="${c[0]}"><span aria-hidden="true">${c[2]}</span>${esc(c[1])}</button>`).join("");
+$("#fc").innerHTML = '<option value="">Todas las categorías</option>' + CATS.map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+fill("#gDest", PRODUCTS.filter(p => p.featured), "#dest");
+fill("#gProm", PRODUCTS.filter(promoOf), "#prom");
+renderAll(); renderCart();
+document.querySelectorAll(".wa").forEach(a => a.href = wa(a.dataset.msg));
+$("#cSch").textContent = CFG.schedule || "Por definir";
+$("#cAddr").textContent = CFG.address || "Por definir";
+$("#cInfo").textContent = CFG.contact || "Por definir";
+$("#yr").textContent = new Date().getFullYear();
+if(CFG.logoUrl){ const i = new Image(); i.src = CFG.logoUrl; i.alt = "Logo de Soluciones Fénix.Net"; $("#logo").textContent = ""; $("#logo").appendChild(i); }
+</script>
+</body>
+</html>

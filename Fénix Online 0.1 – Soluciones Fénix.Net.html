@@ -156,6 +156,10 @@ body.open #cart{transform:none}body.open #ov{display:block}
     <div><label for="co">Observaciones (opcional)</label><textarea id="co" rows="2"></textarea></div>
     <button class="btn red" type="submit" id="send">Enviar pedido por WhatsApp</button>
     <div class="note">Enviar el mensaje no es una compra confirmada: el negocio debe confirmarla.</div>
+    <details id="hist"><summary>Mis pedidos enviados (<span id="histN">0</span>)</summary><div id="histList"></div></details>
+    <button class="rm" type="button" id="clearCart" style="text-align:left">Vaciar carrito</button>
+    <div class="note" id="saveNote"></div>
+    <button class="rm" type="button" id="wipe" style="text-align:left">Borrar mis datos guardados</button>
   </form>
 </aside>
 
@@ -194,9 +198,29 @@ const wa = t => "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(
 const openWa = t => { const a = document.createElement("a"); a.href = wa(t); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); };
 const STOCK = {available:["Disponible","ok"],low:["Pocas unidades","low"],out:["Agotado","no"]};
 
-let cart = {};
-try { cart = JSON.parse(localStorage.getItem("fenix_cart")||"{}") || {}; } catch(e) { cart = {}; }
-const save = () => { try { localStorage.setItem("fenix_cart", JSON.stringify(cart)); } catch(e) {} };
+// ===== GUARDADO AUTOMÁTICO (localStorage) =====
+// Todo lo que se guarda vive en un solo objeto "S" bajo una sola clave del navegador.
+const KEY = "fenix_online_v1";
+let S = {}, canStore = true;
+try {
+  const raw = localStorage.getItem(KEY);
+  try {
+    if (raw) S = JSON.parse(raw) || {};
+    else { const old = localStorage.getItem("fenix_cart"); if (old) S.cart = JSON.parse(old) || {}; } // migra el carrito antiguo
+  } catch (e) { S = {}; }
+} catch (e) { canStore = false; }
+const obj = v => (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+S = { cart: obj(S.cart), form: obj(S.form), enc: obj(S.enc), filter: { q: "", cat: "", ...obj(S.filter) },
+      scroll: Number(S.scroll) || 0, cartOpen: !!S.cartOpen, orders: Array.isArray(S.orders) ? S.orders : [] };
+const cart = S.cart;
+for (const id in cart) { const n = parseInt(cart[id], 10); if (n > 0) cart[id] = Math.min(n, 99); else delete cart[id]; }
+function showSaved(){
+  const n = $("#saveNote"); if (!n) return;
+  n.textContent = canStore ? "Tus datos se guardan automáticamente en este navegador." : "Este navegador no permite guardar datos (¿modo privado?): se perderán al recargar.";
+}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canStore = true; } catch (e) { canStore = false; } showSaved(); };
+let tmr; const later = (ms = 300) => { clearTimeout(tmr); tmr = setTimeout(persist, ms); };
+const save = persist;
 
 function card(p){
   const pr = promoOf(p), [sl,sc] = STOCK[p.stock] || STOCK.available;
@@ -228,7 +252,7 @@ function renderCart(){
   $("#tot").textContent = COP(tot); $("#cnt").textContent = n; $("#send").disabled = !ids.length;
 }
 function setCart(open){
-  document.body.classList.toggle("open", open);
+  document.body.classList.toggle("open", open); S.cartOpen = open; persist();
   $("#cart").setAttribute("aria-hidden", String(!open));
   if(open) $("#closeCart").focus(); else $("#openCart").focus();
 }
@@ -244,7 +268,7 @@ document.addEventListener("click", e => {
   else if(t.dataset.inc) change(t.dataset.inc, 1);
   else if(t.dataset.dec) change(t.dataset.dec, -1);
   else if(t.dataset.rm){ delete cart[t.dataset.rm]; save(); renderCart(); }
-  else if(t.dataset.cat){ $("#fc").value = t.dataset.cat; renderAll(); $("#catalogo").scrollIntoView(); }
+  else if(t.dataset.cat){ $("#fc").value = t.dataset.cat; S.filter.cat = t.dataset.cat; persist(); renderAll(); $("#catalogo").scrollIntoView(); }
 });
 $("#openCart").onclick = () => setCart(true);
 $("#closeCart").onclick = $("#ov").onclick = () => setCart(false);
@@ -259,6 +283,9 @@ $("#cf").onsubmit = e => {
     return `- ${q} x ${p.name} (${COP(unit(p))} c/u) = ${COP(unit(p)*q)}${p.demo?" [producto de demostración]":""}`; });
   const name = $("#cn").value.trim(), obs = $("#co").value.trim(), tel = $("#ct").value.trim(), loc = $("#cl").value.trim(), pay = (document.querySelector('input[name="pay"]:checked') || {}).value || "No indicado";
   const msg = `Hola, quiero hacer un pedido (pendiente de confirmación):\n\n${lines.join("\n")}\n\nTotal estimado: ${COP(tot)}\nNombre: ${name}\nTeléfono: ${tel}\nMétodo de pago: ${pay}\nUbicación: ${loc}\nObservaciones: ${obs||"Ninguna"}\n\nEntiendo que el pedido, la disponibilidad y el total deben ser confirmados por el negocio.`;
+  S.orders.unshift({ id: Date.now(), date: new Date().toISOString(), total: tot, name, tel, pay, loc, obs,
+    items: ids.map(id => { const p = PRODUCTS.find(x => x.id===id); return { name: p.name, qty: cart[id], price: unit(p) }; }) });
+  S.orders = S.orders.slice(0, 20); persist(); renderOrders();
   openWa(msg);
 };
 $("#fe").onsubmit = e => {
@@ -270,6 +297,19 @@ $("#fe").onsubmit = e => {
 // Inicio
 $("#cats").innerHTML = CATS.map(c => `<button class="cat" data-cat="${c[0]}"><span aria-hidden="true">${c[2]}</span>${esc(c[1])}</button>`).join("");
 $("#fc").innerHTML = '<option value="">Todas las categorías</option>' + CATS.map(c => `<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+// ----- Restaurar lo guardado -----
+const F = { cn:"form", ct:"form", cl:"form", co:"form", eb:"enc", em:"enc", et:"enc", ec:"enc", ei:"enc" }; // campo -> grupo
+if (!CATS.some(c => c[0] === S.filter.cat)) S.filter.cat = "";
+$("#q").value = String(S.filter.q || ""); $("#fc").value = S.filter.cat;
+for (const id in F) if (S[F[id]][id]) $("#" + id).value = String(S[F[id]][id]);
+document.querySelectorAll('input[name="pay"]').forEach(r => r.checked = r.value === S.form.pay);
+function renderOrders(){
+  const o = S.orders;
+  $("#histN").textContent = o.length;
+  $("#histList").innerHTML = o.length ? o.map(x => `<div class="it" style="grid-template-columns:1fr"><div><b>${esc(new Date(x.date).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}))}</b> · ${COP(x.total||0)}</div>
+    <div class="note">${(x.items||[]).map(i => esc(i.qty) + " x " + esc(i.name)).join(", ")}</div>
+    <div class="note">Pago: ${esc(x.pay||"")} · Enviado por WhatsApp, pendiente de confirmación</div></div>`).join("") : '<div class="note">Aún no has enviado pedidos desde este navegador.</div>';
+}
 fill("#gDest", PRODUCTS.filter(p => p.featured), "#dest");
 fill("#gProm", PRODUCTS.filter(promoOf), "#prom");
 renderAll(); renderCart();
@@ -279,6 +319,43 @@ $("#cAddr").textContent = CFG.address || "Por definir";
 $("#cInfo").textContent = CFG.contact || "Por definir";
 if(CFG.heroLogoUrl) $(".hero").style.setProperty("--herologo", 'url("' + CFG.heroLogoUrl + '")');
 $("#yr").textContent = new Date().getFullYear();
+
+// ----- Guardar mientras la persona escribe o elige -----
+document.addEventListener("input", e => {
+  const id = e.target.id;
+  if (F[id]) { S[F[id]][id] = e.target.value; later(); }
+  else if (id === "q") { S.filter.q = e.target.value; later(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.name === "pay") { S.form.pay = e.target.value; persist(); }
+  else if (e.target.id === "fc") { S.filter.cat = e.target.value; persist(); }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
+window.addEventListener("pagehide", persist);
+
+// ----- Botones de limpieza -----
+$("#clearCart").onclick = () => { for (const k in cart) delete cart[k]; persist(); renderCart(); };
+let wipeArm = 0;
+$("#wipe").onclick = e => {
+  const b = e.currentTarget;
+  if (!wipeArm) { b.textContent = "¿Seguro? Toca otra vez para borrar todo"; wipeArm = setTimeout(() => { wipeArm = 0; b.textContent = "Borrar mis datos guardados"; }, 4000); return; }
+  clearTimeout(wipeArm); wipeArm = 0; b.textContent = "Borrar mis datos guardados";
+  try { localStorage.removeItem(KEY); localStorage.removeItem("fenix_cart"); } catch (err) {}
+  for (const k in cart) delete cart[k];
+  S.form = {}; S.enc = {}; S.filter = { q: "", cat: "" }; S.orders = [];
+  for (const id in F) $("#" + id).value = "";
+  document.querySelectorAll('input[name="pay"]').forEach(r => r.checked = false);
+  $("#q").value = ""; $("#fc").value = "";
+  renderAll(); renderCart(); renderOrders(); showSaved();
+};
+
+// ----- Arranque -----
+renderOrders(); persist();
+if (S.cartOpen) setCart(true);
+requestAnimationFrame(() => {
+  window.scrollTo({ top: S.scroll, behavior: "instant" });
+  window.addEventListener("scroll", () => { S.scroll = Math.round(window.scrollY); later(500); }, { passive: true });
+});
 </script>
 </body>
 </html>

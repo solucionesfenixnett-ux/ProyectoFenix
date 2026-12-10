@@ -74,7 +74,7 @@ body.open #cart{transform:none}body.open #ov{display:block}
 #items{flex:1;overflow:auto;padding:12px 16px}
 .it{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
 .qty{display:flex;align-items:center;gap:6px}.qty button{width:30px;height:30px;border-radius:6px;border:1px solid #555;background:none;color:#fff;cursor:pointer}
-#cf{padding:14px 16px;border-top:1px solid var(--line);display:grid;gap:10px}
+#cf{padding:14px 16px;border-top:1px solid var(--line);display:grid;gap:10px;max-height:62%;overflow:auto}
 .rm{background:none;border:0;color:#f87171;cursor:pointer;font:inherit;font-size:13px}
 @media(max-width:640px){nav .hl{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -92,7 +92,7 @@ body.open #cart{transform:none}body.open #ov{display:block}
   <div class="eyebrow">Fénix Online</div>
   <h1>Tecnología que te acompaña</h1>
   <p>Accesorios tecnológicos y servicio técnico. Elige lo que te gusta y te atendemos por WhatsApp.</p>
-  <div class="row"><a class="btn red" href="#catalogo">Explorar productos</a><a class="btn out wa" href="#" target="_blank" rel="noopener" data-msg="Hola, quiero más información.">Contactar por WhatsApp</a></div>
+  <div class="row"><a class="btn red" href="#catalogo">Explorar productos</a><a class="btn out wa" href="https://wa.me/573151788592" target="_blank" rel="noopener" data-msg="Hola, quiero más información.">Contactar por WhatsApp</a></div>
 </div></section>
 
 <section><div class="wrap"><h2>Categorías</h2><div class="cats" id="cats"></div></div></section>
@@ -128,7 +128,7 @@ body.open #cart{transform:none}body.open #ov{display:block}
     <p><b>Horarios:</b> <span id="cSch"></span></p>
     <p><b>Ubicación:</b> <span id="cAddr"></span></p>
     <p><b>Contacto:</b> <span id="cInfo"></span></p>
-    <a class="btn red wa" href="#" target="_blank" rel="noopener" data-msg="Hola, quiero más información.">Escribir por WhatsApp</a>
+    <a class="btn red wa" href="https://wa.me/573151788592" target="_blank" rel="noopener" data-msg="Hola, quiero más información.">Escribir por WhatsApp</a>
   </div>
   <h3>Preguntas frecuentes</h3>
   <details><summary>¿Enviar el carrito confirma mi compra?</summary><p>No. Es una solicitud: el negocio o la asesora debe confirmar productos, disponibilidad y total por WhatsApp.</p></details>
@@ -146,7 +146,13 @@ body.open #cart{transform:none}body.open #ov{display:block}
   <form id="cf">
     <div class="note">Subtotal y total son <b>estimados</b>; el negocio confirma el valor final.</div>
     <div><b>Total estimado: <span id="tot">$0</span></b></div>
-    <div><label for="cn">Tu nombre</label><input id="cn" autocomplete="name"></div>
+    <div><label for="cn">Nombre de quien hace el pedido</label><input id="cn" autocomplete="name" required></div>
+    <div><label for="ct">Número de teléfono</label><input id="ct" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9 +]{7,20}" title="Escribe solo números, por ejemplo 3001234567" required></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:14px;color:var(--mut);margin-bottom:4px;padding:0">Método de pago</legend>
+      <label style="display:inline-flex;gap:6px;align-items:center;margin-right:16px;color:#fff"><input type="radio" name="pay" value="Transferencia" style="width:auto" required> Transferencia</label>
+      <label style="display:inline-flex;gap:6px;align-items:center;color:#fff"><input type="radio" name="pay" value="Efectivo" style="width:auto"> Efectivo</label>
+      <div class="note" style="margin-top:4px">Los datos para transferir y el valor final los confirma el negocio por WhatsApp.</div></fieldset>
+    <div><label for="cl">Ubicación o dirección</label><textarea id="cl" rows="2" placeholder="Barrio, dirección o punto de referencia" required></textarea></div>
     <div><label for="co">Observaciones (opcional)</label><textarea id="co" rows="2"></textarea></div>
     <button class="btn red" type="submit" id="send">Enviar pedido por WhatsApp</button>
     <div class="note">Enviar el mensaje no es una compra confirmada: el negocio debe confirmarla.</div>
@@ -156,7 +162,7 @@ body.open #cart{transform:none}body.open #ov{display:block}
 <script>
 // ===== CONFIGURACIÓN (edita aquí) =====
 const CFG = {
-  whatsapp: "",        // Número internacional sin "+", ej. 57XXXXXXXXXX
+  whatsapp: "573151788592",        // Número internacional sin "+", ej. 57XXXXXXXXXX
   schedule: "",        // Horarios
   address: "",         // Ubicación
   contact: "",         // Otra información de contacto
@@ -184,6 +190,8 @@ const catName = id => (CATS.find(c => c[0]===id)||[,"Otros"])[1];
 const promoOf = p => p.promo && p.promo.start<=today() && today()<=p.promo.end ? p.promo.price : null;
 const unit = p => promoOf(p) ?? p.price;
 const wa = t => "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(t);
+// Abre WhatsApp como un enlace normal (igual que los otros botones); window.open lo bloquea el navegador en páginas publicadas.
+const openWa = t => { const a = document.createElement("a"); a.href = wa(t); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); };
 const STOCK = {available:["Disponible","ok"],low:["Pocas unidades","low"],out:["Agotado","no"]};
 
 let cart = {};
@@ -249,14 +257,14 @@ $("#cf").onsubmit = e => {
   let tot = 0;
   const lines = ids.map(id => { const p = PRODUCTS.find(x => x.id===id), q = cart[id]; tot += unit(p)*q;
     return `- ${q} x ${p.name} (${COP(unit(p))} c/u) = ${COP(unit(p)*q)}${p.demo?" [producto de demostración]":""}`; });
-  const name = $("#cn").value.trim(), obs = $("#co").value.trim();
-  const msg = `Hola, quiero hacer un pedido (pendiente de confirmación):\n\n${lines.join("\n")}\n\nTotal estimado: ${COP(tot)}\nNombre: ${name||"(sin nombre)"}\nObservaciones: ${obs||"Ninguna"}\n\nEntiendo que el pedido, la disponibilidad y el total deben ser confirmados por el negocio.`;
-  window.open(wa(msg), "_blank", "noopener");
+  const name = $("#cn").value.trim(), obs = $("#co").value.trim(), tel = $("#ct").value.trim(), loc = $("#cl").value.trim(), pay = (document.querySelector('input[name="pay"]:checked') || {}).value || "No indicado";
+  const msg = `Hola, quiero hacer un pedido (pendiente de confirmación):\n\n${lines.join("\n")}\n\nTotal estimado: ${COP(tot)}\nNombre: ${name}\nTeléfono: ${tel}\nMétodo de pago: ${pay}\nUbicación: ${loc}\nObservaciones: ${obs||"Ninguna"}\n\nEntiendo que el pedido, la disponibilidad y el total deben ser confirmados por el negocio.`;
+  openWa(msg);
 };
 $("#fe").onsubmit = e => {
   e.preventDefault();
   const v = id => $(id).value.trim() || "No indicado";
-  window.open(wa(`Hola, quiero consultar por un producto por encargo:\n- Marca del celular: ${v("#eb")}\n- Modelo: ${v("#em")}\n- Tipo de forro/producto: ${v("#et")}\n- Color o características: ${v("#ec")}\n- Información adicional: ${v("#ei")}\n\nQuedo atento a que confirmen disponibilidad, precio y tiempo de entrega.`), "_blank", "noopener");
+  openWa(`Hola, quiero consultar por un producto por encargo:\n- Marca del celular: ${v("#eb")}\n- Modelo: ${v("#em")}\n- Tipo de forro/producto: ${v("#et")}\n- Color o características: ${v("#ec")}\n- Información adicional: ${v("#ei")}\n\nQuedo atento a que confirmen disponibilidad, precio y tiempo de entrega.`);
 };
 
 // Inicio

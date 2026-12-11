@@ -76,6 +76,12 @@ body.open #cart{transform:none}body.open #ov{display:block}
 .qty{display:flex;align-items:center;gap:6px}.qty button{width:30px;height:30px;border-radius:6px;border:1px solid #555;background:none;color:#fff;cursor:pointer}
 #cf{padding:14px 16px;border-top:1px solid var(--line);display:grid;gap:10px;max-height:62%;overflow:auto}
 .rm{background:none;border:0;color:#f87171;cursor:pointer;font:inherit;font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes bump{50%{transform:scale(1.15)}}.bump{animation:bump .35s}
+#editBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+#ed{position:fixed;inset:0;z-index:80;background:#0e0e0e;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#ed[hidden]{display:none}
 @media(max-width:640px){nav .hl{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -130,15 +136,18 @@ body.open #cart{transform:none}body.open #ov{display:block}
     <p><b>Contacto:</b> <span id="cInfo"></span></p>
     <a class="btn red wa" href="https://wa.me/573151788592" target="_blank" rel="noopener" data-msg="Hola, quiero más información.">Escribir por WhatsApp</a>
   </div>
+  <h3>Redes sociales</h3>
+  <div class="box" style="margin-bottom:20px"><div class="row" id="soc" style="margin-top:0"></div><p class="note" id="socNone" style="margin:0" hidden>Pronto publicaremos nuestras redes sociales.</p></div>
   <h3>Preguntas frecuentes</h3>
   <details><summary>¿Enviar el carrito confirma mi compra?</summary><p>No. Es una solicitud: el negocio o la asesora debe confirmar productos, disponibilidad y total por WhatsApp.</p></details>
   <details><summary>¿Puedo pedir un forro que no está en el catálogo?</summary><p>Sí. Usa el formulario de productos por encargo; te responderán por WhatsApp.</p></details>
-  <details><summary>¿Cómo se paga?</summary><p>Los medios de pago se acuerdan por WhatsApp. La página no procesa pagos.</p></details>
+  <details><summary>¿Cómo se paga?</summary><p>Los métodos de pago son efectivo, transferencia y tarjeta. Por esta página no se realizan pagos: el pago se coordina únicamente por WhatsApp, una vez que el negocio confirme tu pedido.</p></details>
 </div></section>
 </main>
 
 <footer><div class="wrap">© <span id="yr"></span> Soluciones Fénix.Net</div></footer>
 
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="ov"></div>
 <aside id="cart" aria-label="Carrito de compras" aria-hidden="true">
   <div class="hd"><b>Tu carrito</b><button class="btn out sm" id="closeCart">Cerrar</button></div>
@@ -163,7 +172,9 @@ body.open #cart{transform:none}body.open #ov{display:block}
   </form>
 </aside>
 
+<script type="application/json" id="data">{"prices": {}, "promos": {}, "imgs": {"d1": "/_blob/e32c4068dbdafad5290ae9cecb607544", "d2": "/_blob/02149b91d88ce99755cd90b631f92d77", "d3": "/_blob/956104018726e54f8a21629157da003c", "d4": "/_blob/b47629440a82b1e1ff7c7b6c935cc783", "d5": "/_blob/46cfdf31193e6e595ed6a4c9940d5799", "d6": "/_blob/7d1487dc6eb2e1738ec1db76910b760e"}, "contact": {"schedule": "De Lunes a Viernes \n9:00AM a 7:00PM\nSabados 9:00AM a 4:00PM\nDomingos Sin Servicio", "address": "Cra. 27 # 11-69, Malambo , Atlantico , Colombia ", "contact": "3151788592"}, "socials": {"instagram": "", "facebook": "", "tiktok": "", "youtube": ""}}</script>
 <script>
+const SRC0 = "<!doctype html>\n" + document.documentElement.outerHTML; // copia del código original, antes de que la página cambie
 // ===== CONFIGURACIÓN (edita aquí) =====
 const CFG = {
   whatsapp: "573151788592",        // Número internacional sin "+", ej. 57XXXXXXXXXX
@@ -222,6 +233,32 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canS
 let tmr; const later = (ms = 300) => { clearTimeout(tmr); tmr = setTimeout(persist, ms); };
 const save = persist;
 
+// ===== DATOS EDITADOS POR EL DUEÑO (se guardan en el bloque #data de la página) =====
+const SOC = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube" };
+let DATA = {};
+try { DATA = JSON.parse($("#data").textContent) || {}; } catch (e) {}
+DATA = { prices: obj(DATA.prices), promos: obj(DATA.promos), imgs: obj(DATA.imgs), contact: obj(DATA.contact), socials: obj(DATA.socials),
+         names: obj(DATA.names), hidden: obj(DATA.hidden), stock: obj(DATA.stock), extra: Array.isArray(DATA.extra) ? DATA.extra : [] };
+const LOW_STOCK = 3;   // con esta cantidad o menos se muestra "Pocas unidades"; con 0, "Agotado"
+const safeImg = u => typeof u === "string" && /^(\/_blob\/|https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(u);
+// Productos nuevos creados desde el editor
+DATA.extra = DATA.extra.filter(x => x && /^n[a-z0-9]{3,20}$/.test(String(x.id))).slice(0, 200).map(x => ({
+  id: String(x.id), name: String(x.name || "Producto nuevo").slice(0, 80), desc: String(x.desc || "").slice(0, 300),
+  price: Math.max(0, Number(x.price) || 0), cat: CATS.some(c => c[0] === x.cat) ? x.cat : "otros", stock: "available", img: safeImg(x.img) ? x.img : "" }));
+DATA.extra.forEach(x => PRODUCTS.push(x));
+const ALL = PRODUCTS.slice();   // todos los productos (incluye ocultos): lo usa el editor
+ALL.forEach(p => {
+  const a = DATA.prices[p.id], b = DATA.promos[p.id], nm = DATA.names[p.id];
+  if (typeof nm === "string" && nm.trim()) p.name = nm.trim().slice(0, 80);
+  if (a != null && Number.isFinite(Number(a)) && Number(a) >= 0) p.price = Number(a);
+  if (p.promo && b != null && Number.isFinite(Number(b)) && Number(b) >= 0) p.promo.price = Number(b);
+  if (safeImg(DATA.imgs[p.id])) p.img = DATA.imgs[p.id];
+  if (["available", "low", "out"].includes(DATA.stock[p.id])) p.stock = DATA.stock[p.id];
+});
+PRODUCTS.splice(0, PRODUCTS.length, ...ALL.filter(p => !DATA.hidden[p.id]));
+["schedule", "address", "contact"].forEach(k => { const v = DATA.contact[k]; if (typeof v === "string" && v.trim()) CFG[k] = v.trim(); });
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); };
+
 function card(p){
   const pr = promoOf(p), [sl,sc] = STOCK[p.stock] || STOCK.available;
   return `<article class="card"><div class="ph">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">`:"Sin foto"}
@@ -264,7 +301,7 @@ function change(id, d){
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm],[data-cat]"); if(!t) return;
-  if(t.dataset.add){ change(t.dataset.add, 1); setCart(true); }
+  if(t.dataset.add){ change(t.dataset.add, 1); const pp = PRODUCTS.find(x => x.id===t.dataset.add); toast("Agregado al carrito: " + (pp ? pp.name : "producto")); const cb = $("#openCart"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump"); }
   else if(t.dataset.inc) change(t.dataset.inc, 1);
   else if(t.dataset.dec) change(t.dataset.dec, -1);
   else if(t.dataset.rm){ delete cart[t.dataset.rm]; save(); renderCart(); }
@@ -356,6 +393,180 @@ requestAnimationFrame(() => {
   window.scrollTo({ top: S.scroll, behavior: "instant" });
   window.addEventListener("scroll", () => { S.scroll = Math.round(window.scrollY); later(500); }, { passive: true });
 });
+
+// ----- Redes sociales (solo enlaces https) -----
+const socHtml = Object.keys(SOC).filter(k => typeof DATA.socials[k] === "string" && /^https:\/\//.test(DATA.socials[k]))
+  .map(k => `<a class="btn out sm" target="_blank" rel="noopener" href="${esc(DATA.socials[k])}">${SOC[k]}</a>`).join("");
+$("#soc").innerHTML = socHtml; $("#socNone").hidden = !!socHtml;
+
+// ===== MODO EDITOR: solo aparece para quien entra con su cuenta de Claude con permiso de edición =====
+(async () => {
+  if (!window.claude || !claude.use) return;
+  let user, assets, art, db = null;
+  try { user = await claude.use("user"); if (!user || !(await user.canEdit())) return; assets = await claude.use("assets"); art = await claude.use("artifact"); } catch (e) { return; }
+  if (!art) return;
+  const D = JSON.parse(JSON.stringify(DATA));
+  const Q = {}, Q0 = {};               // existencias PRIVADAS: viven en la base de datos protegida, no en la página pública
+  let inv = "loading";                 // loading | ok | fail
+  const base = ALL.filter(p => !DATA.extra.some(x => x.id === p.id));
+  const items = () => [...base, ...D.extra];
+  const xOf = id => D.extra.find(x => x.id === id);
+  const get = (p, f) => { const x = xOf(p.id); if (x) return x[f];
+    if (f === "name") return D.names[p.id] ?? p.name; if (f === "price") return D.prices[p.id] ?? p.price; if (f === "img") return D.imgs[p.id] ?? p.img; return p[f]; };
+  const set = (id, f, v) => { const x = xOf(id);
+    if (x) x[f] = v; else if (f === "name") D.names[id] = v; else if (f === "price") D.prices[id] = v;
+    else if (f === "img") { if (v) D.imgs[id] = v; else delete D.imgs[id]; } };
+  const statusOf = q => q <= 0 ? "out" : q <= LOW_STOCK ? "low" : "available";
+  const btn = document.createElement("button"); btn.id = "editBtn"; btn.className = "btn red sm"; btn.type = "button"; btn.textContent = "✏️ Editar página";
+  const box = document.createElement("aside"); box.id = "ed"; box.hidden = true; box.setAttribute("aria-label", "Editor de la página");
+  document.body.append(btn, box);
+  const thumb = u => u ? `<img src="${esc(u)}" alt="" style="width:100%;height:100%;object-fit:cover">` : "Sin foto";
+  const msg = t => { $("#edMsg").textContent = t; };
+  const invNote = () => {
+    let o = 0, l = 0; items().forEach(p => { if (D.hidden[p.id]) return; const q = Q[p.id]; if (Number.isFinite(q)) { if (q <= 0) o++; else if (q <= LOW_STOCK) l++; } });
+    $("#edInv").textContent = inv === "loading" ? "Cargando inventario…" : inv === "fail" ? "No se pudo abrir el inventario; puedes seguir editando lo demás."
+      : "Agotados: " + o + " · Pocas unidades (" + LOW_STOCK + " o menos): " + l;
+  };
+  const card = p => {
+    const id = p.id, x = xOf(id), hid = !!D.hidden[id], pm = !x && p.promo ? (D.promos[id] ?? p.promo.price) : null;
+    return `<div class="box" style="margin-bottom:12px;${hid ? "opacity:.55" : ""}">
+      <label for="nm-${id}">Nombre del producto${p.demo ? " (demostración)" : ""}</label><input id="nm-${id}" data-f="name" data-id="${id}" maxlength="80" value="${esc(get(p, "name"))}">
+      ${x ? `<label for="ds-${id}" style="margin-top:8px">Descripción</label><textarea id="ds-${id}" rows="2" maxlength="300" data-f="desc" data-id="${id}">${esc(x.desc)}</textarea>
+        <label for="ct-${id}" style="margin-top:8px">Categoría</label><select id="ct-${id}" data-f="cat" data-id="${id}">${CATS.map(c => `<option value="${c[0]}"${x.cat === c[0] ? " selected" : ""}>${esc(c[1])}</option>`).join("")}</select>` : ""}
+      <div style="display:flex;gap:12px;align-items:center;margin:10px 0">
+        <div class="ph" data-th="${id}" style="width:76px;flex:none;border-radius:8px;overflow:hidden">${thumb(get(p, "img"))}</div>
+        <div><input type="file" accept="image/*" data-pic="${id}" aria-label="Subir foto de ${esc(get(p, "name"))}"><button class="rm" type="button" data-nopic="${id}">Quitar foto</button></div></div>
+      <label for="pr-${id}">Precio (COP)</label><input id="pr-${id}" type="number" min="0" step="100" inputmode="numeric" data-f="price" data-id="${id}" value="${get(p, "price")}">
+      ${pm != null ? `<label for="pm-${id}" style="margin-top:8px">Precio en promoción (COP)</label><input id="pm-${id}" type="number" min="0" step="100" inputmode="numeric" data-f="promo" data-id="${id}" value="${pm}">` : ""}
+      <label for="q-${id}" style="margin-top:8px">Existencias en inventario (solo tú lo ves)</label>
+      <input id="q-${id}" type="number" min="0" step="1" inputmode="numeric" data-q="${id}" placeholder="${inv === "ok" ? "Sin dato" : "…"}" ${inv === "ok" ? "" : "disabled"} value="${Q[id] != null ? Q[id] : ""}">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:#fff"><input type="checkbox" data-hide="${id}" style="width:auto"${hid ? " checked" : ""}> Ocultar del catálogo</label></div>`;
+  };
+  const renderList = () => { $("#edList").innerHTML = items().map(card).join(""); invNote(); };
+  box.innerHTML = `<div style="max-width:640px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Editar página</h2><button class="btn out sm" id="edClose" type="button">Cerrar</button></div>
+    <p class="note">Solo tú ves esto. Los cambios los verán todos al tocar «Guardar y publicar».</p>
+    <h3>Productos e inventario</h3>
+    <p class="note">Las existencias son privadas: los clientes solo ven «Disponible», «Pocas unidades» o «Agotado». Con 0 unidades el producto sale agotado en el catálogo. Las existencias no bajan solas: actualízalas cuando vendas.</p>
+    <div class="note" id="edInv" style="margin-bottom:10px;color:#fff"></div>
+    <div id="edList"></div>
+    <button class="btn out" id="edAdd" type="button" style="width:100%;margin-bottom:16px">+ Agregar producto nuevo</button>
+    <h3>Contacto</h3>
+    <div class="box" style="margin-bottom:12px;display:grid;gap:10px">
+      <div><label for="ed-schedule">Horarios</label><textarea id="ed-schedule" rows="2" data-c="schedule">${esc(CFG.schedule || "")}</textarea></div>
+      <div><label for="ed-address">Ubicación</label><textarea id="ed-address" rows="2" data-c="address">${esc(CFG.address || "")}</textarea></div>
+      <div><label for="ed-contact">Número o datos de contacto</label><input id="ed-contact" data-c="contact" value="${esc(CFG.contact || "")}"></div></div>
+    <h3>Redes sociales</h3>
+    <div class="box" style="margin-bottom:16px;display:grid;gap:10px">
+      ${Object.keys(SOC).map(k => `<div><label for="ed-${k}">${SOC[k]} (enlace completo, empieza con https://)</label><input id="ed-${k}" type="url" data-s="${k}" placeholder="https://" value="${esc(DATA.socials[k] || "")}"></div>`).join("")}</div>
+    <button class="btn red" id="edSave" type="button">Guardar y publicar</button>
+    <div id="edMsg" role="status" class="note" style="margin-top:8px"></div></div>`;
+  renderList();
+  btn.onclick = () => { box.hidden = false; };
+  $("#edClose").onclick = () => { box.hidden = true; };
+  // Inventario privado: se carga de la base de datos (solo la leen editores)
+  (async () => {
+    try {
+      db = await claude.use("db"); if (!db) throw new Error("sin db");
+      (await db.collection("data/inventory/items").get()).docs.forEach(d => { const q = d.exists && d.data() ? d.data().qty : null; if (Number.isFinite(q)) { Q[d.id] = q; Q0[d.id] = q; } });
+      inv = "ok";
+    } catch (e) { db = null; inv = "fail"; }
+    renderList();
+  })();
+  box.addEventListener("input", e => {
+    const t = e.target, d = t.dataset, v = t.value;
+    if (d.f) { if (d.f === "price") set(d.id, "price", v === "" ? null : Number(v)); else if (d.f === "promo") D.promos[d.id] = v === "" ? null : Number(v); else set(d.id, d.f, v); }
+    else if (d.q) { Q[d.q] = v === "" ? null : Math.floor(Number(v)); invNote(); }
+    else if (d.c) D.contact[d.c] = v;
+    else if (d.s) D.socials[d.s] = v.trim();
+  });
+  box.addEventListener("click", e => {
+    const t = e.target;
+    if (t.dataset.nopic) { set(t.dataset.nopic, "img", ""); box.querySelector(`[data-th="${t.dataset.nopic}"]`).textContent = "Sin foto"; msg("Foto quitada. Toca «Guardar y publicar» para aplicar."); }
+    else if (t.id === "edAdd") {
+      const id = "n" + Date.now().toString(36);
+      D.extra.push({ id, name: "Producto nuevo", desc: "", price: 0, cat: "otros", stock: "available", img: "" });
+      renderList(); const i = $("#nm-" + id); i.scrollIntoView({ block: "center" }); i.select();
+    }
+  });
+  // Las fotos se reducen y se guardan DENTRO de la página: así las ve cualquier persona, en cualquier navegador.
+  const toDataUrl = (src, max, q) => new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(src);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", q)); };
+    img.onerror = () => rej(new Error("No se pudo leer la imagen")); img.src = u;
+  });
+  const compact = async f => { let d = await toDataUrl(f, 640, 0.72); if (d.length > 180000) d = await toDataUrl(f, 480, 0.65); return d; };
+  box.addEventListener("change", async e => {
+    const t = e.target, id = t.dataset.pic, f = t.files && t.files[0];
+    if (t.dataset.hide) { if (t.checked) D.hidden[t.dataset.hide] = true; else delete D.hidden[t.dataset.hide]; renderList(); return; }
+    if (!id || !f) return;
+    try {
+      msg("Preparando foto…"); const d = await compact(f); set(id, "img", d);
+      box.querySelector(`[data-th="${id}"]`).innerHTML = thumb(d); msg("Foto lista. Toca «Guardar y publicar» para que la vean los clientes.");
+    } catch (err) { msg("No se pudo subir la foto: " + ((err && err.message) || "error")); }
+  });
+  function buildHtml(){
+    const doc = new DOMParser().parseFromString(SRC0, "text/html");
+    // Se conserva solo lo que escribimos nosotros; se descarta lo que el visor haya inyectado (scripts, estilos, atributos).
+    const okMeta = 'meta[charset],meta[name="viewport"],meta[name="theme-color"],meta[name="description"],meta[property^="og:"]';
+    [...doc.head.children].forEach(n => {
+      const ok = n.tagName === "TITLE" || n.matches(okMeta) || (n.tagName === "STYLE" && n.textContent.includes("--bg:#0a0a0a")) || (n.tagName === "SCRIPT" && n.type === "application/ld+json");
+      if (!ok) n.remove();
+    });
+    [...doc.body.children].forEach(n => {
+      const ok = ["HEADER", "MAIN", "FOOTER"].includes(n.tagName) || ["toast", "ov", "cart", "data"].includes(n.id) || (n.tagName === "SCRIPT" && n.textContent.includes("const SRC0"));
+      if (!ok) n.remove();
+    });
+    [...doc.documentElement.attributes].forEach(a => { if (a.name !== "lang") doc.documentElement.removeAttribute(a.name); });
+    [...doc.body.attributes].forEach(a => doc.body.removeAttribute(a.name));
+    doc.querySelectorAll("script").forEach(n => n.removeAttribute("nonce"));
+    const main = [...doc.body.querySelectorAll("script")].find(n => n.textContent.includes("const SRC0"));
+    if (!main || !doc.querySelector("main") || !doc.getElementById("cart")) throw new Error("no se encontró el código base de la página");
+    let d = doc.getElementById("data");
+    if (!d) { d = doc.createElement("script"); d.type = "application/json"; d.id = "data"; main.before(d); }
+    d.textContent = JSON.stringify(D).replace(/</g, "\\u003c");
+    return "<!doctype html>\n" + doc.documentElement.outerHTML;
+  }
+  $("#edSave").onclick = async () => {
+    for (const p of items()) {
+      const nm = String(get(p, "name") ?? "").trim(), a = get(p, "price"), b = D.promos[p.id], x = xOf(p.id);
+      if (!nm) return msg("Todos los productos necesitan un nombre.");
+      if (!Number.isFinite(a) || a < 0 || a > 100000000 || (x && a < 1)) return msg("Revisa el precio de «" + nm + "».");
+      if (!x && p.promo) { if (b != null && !(Number.isFinite(b) && b >= 0)) return msg("Revisa el precio de promoción de «" + nm + "».");
+        if ((b != null ? b : p.promo.price) >= a) return msg("El precio de promoción de «" + nm + "» debe ser menor que su precio normal."); }
+      const q = Q[p.id]; if (q != null && !(Number.isFinite(q) && q >= 0 && q <= 100000)) return msg("Revisa las existencias de «" + nm + "».");
+    }
+    for (const k in D.socials) if (D.socials[k] && !/^https:\/\//.test(D.socials[k])) return msg("El enlace de " + SOC[k] + " debe empezar con https://");
+    items().forEach(p => { const x = xOf(p.id), nm = String(get(p, "name")).trim(); if (x) x.name = nm; else D.names[p.id] = nm; });
+    for (const m of ["prices", "promos"]) for (const k in D[m]) if (D[m][k] == null) delete D[m][k];
+    // Estado público según existencias (la cantidad exacta NUNCA se publica)
+    items().forEach(p => { const q = Q[p.id]; if (Number.isFinite(q)) D.stock[p.id] = statusOf(q); else delete D.stock[p.id]; });
+    const old = items().filter(p => /^\/_blob\//.test(String(get(p, "img") || "")));
+    let failed = 0;
+    if (old.length) {
+      msg("Preparando " + old.length + " foto(s) para que se vean en todos los navegadores…");
+      for (const p of old) { try { const r = await fetch(get(p, "img")); if (!r.ok) throw new Error("x"); set(p.id, "img", await compact(await r.blob())); } catch (e) { failed++; } }
+      renderList();
+    }
+    let html; try { html = buildHtml(); } catch (e) { return msg("No se pudo preparar la página para guardar (" + ((e && e.message) || "error") + ")."); }
+    msg("Guardando…");
+    try {
+      if (inv === "ok") for (const id in Q) if ((Q[id] ?? null) !== (Q0[id] ?? null)) { await db.doc("data/inventory/items/" + id).set({ qty: Q[id] }); Q0[id] = Q[id]; }
+    } catch (e) { return msg("No se pudo guardar el inventario. Inténtalo otra vez."); }
+    msg("Publicando…");
+    try { await art.publish(html); msg("Publicado ✔ La página se recargará." + (failed ? " " + failed + " foto(s) antigua(s) no se pudieron convertir: vuelve a subirlas." : "")); }
+    catch (e) {
+      const c = e && e.code;
+      msg(c === "conflict" ? "Se publicó otra versión mientras editabas; la página se recargará. Repite tus cambios."
+        : (c === "not_writer" || c === "not_granted" || c === "not_declared") ? "Tu cuenta no tiene permiso para publicar cambios."
+        : c === "rate_limited" ? "Espera un momento e inténtalo de nuevo."
+        : "No se pudo publicar. Inténtalo otra vez.");
+    }
+  };
+})();
 </script>
 </body>
 </html>
